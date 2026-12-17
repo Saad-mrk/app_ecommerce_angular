@@ -1,0 +1,134 @@
+<div class="store-shell">
+  <div class="announcement">
+    <span>Livraison offerte dès 75€</span>
+    <span class="announcement-dot"></span>
+    <span>Retours sous 30 jours</span>
+    <span class="announcement-dot"></span>
+    <span>Paiement sécurisé</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Atelier, accueil">
+      <span class="brand-mark">A</span>
+      <span class="brand-name">atelier<span>.</span></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a class="active" href="#catalogue">Nouveautés</a>
+      <a href="#catalogue">Collections</a>
+      <a href="#journal">Le journal</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-button search-toggle" type="button" aria-label="Rechercher" (click)="showSearch.set(!showSearch())">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+      <button class="icon-button profile-button" type="button" aria-label="Mon compte">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.7-3.2 2.9-5 6.5-5s5.8 1.8 6.5 5"></path></svg>
+      </button>
+      <button class="cart-button" type="button" aria-label="Panier, 2 articles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h2l1.8 10.2a1.7 1.7 0 0 0 1.7 1.4h8.6a1.7 1.7 0 0 0 1.7-1.4L21 8H6.2"></path><circle cx="9.5" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+        <span>Panier</span>
+        <strong>{{ cartCount() }}</strong>
+      </button>
+    </div>
+  </header>
+
+  @if (showSearch()) {
+    <div class="search-panel">
+      <label for="site-search">Que recherchez-vous ?</label>
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="site-search" type="search" placeholder="Ex. lampe, sac, soin..." [value]="searchTerm()" (input)="updateSearch($event)" autofocus />
+        <button type="button" aria-label="Fermer la recherche" (click)="showSearch.set(false)">Esc</button>
+      </div>
+    </div>
+  }
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> La sélection du moment</p>
+        <h1 id="hero-title">Les belles choses<br /><em>ont une histoire.</em></h1>
+        <p class="hero-description">Des objets pensés pour durer, choisis avec soin auprès de créateurs qui font les choses autrement.</p>
+        <button class="primary-button" type="button" (click)="scrollToProducts()">
+          Découvrir la collection
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+      <div class="hero-art" aria-label="Collection d'objets Atelier">
+        <div class="hero-shape hero-shape-back"></div>
+        <div class="hero-image image-main"></div>
+        <div class="hero-image image-detail"></div>
+        <div class="hero-caption"><span>01</span><span>Objets du quotidien,<br />extraordinaires.</span></div>
+        <div class="hero-stamp">édition<br /><strong>04</strong></div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Nos engagements">
+      <div><span class="trust-icon">✦</span><span><strong>Créateurs choisis</strong><small>Une sélection indépendante</small></span></div>
+      <div><span class="trust-icon">◌</span><span><strong>Fait pour durer</strong><small>Des matières responsables</small></span></div>
+      <div><span class="trust-icon">↗</span><span><strong>Livraison soignée</strong><small>Expédié sous 48 heures</small></span></div>
+    </section>
+
+    <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">À découvrir</p>
+          <h2 id="catalogue-title">La sélection <em>Atelier</em></h2>
+        </div>
+        <div class="catalogue-tools">
+          <div class="category-tabs" role="tablist" aria-label="Filtrer par catégorie">
+            @for (category of categories; track category) {
+              <button type="button" [class.selected]="activeCategory() === category" (click)="selectCategory(category)">{{ category }}</button>
+            }
+          </div>
+          <label class="sort-control">
+            <span>Trier par</span>
+            <select aria-label="Trier les produits" (change)="updateSort($event)">
+              <option value="featured">Notre sélection</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      @if (filteredProducts().length) {
+        <div class="product-grid">
+          @for (product of filteredProducts(); track product.id) {
+            <article class="product-card" [class.is-added]="addedProductId() === product.id">
+              <div class="product-visual" [class]="product.tone">
+                @if (product.badge) { <span class="product-badge">{{ product.badge }}</span> }
+                <button class="favorite-button" type="button" [class.favorited]="isFavorite(product.id)" [attr.aria-label]="isFavorite(product.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'" (click)="toggleFavorite(product.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.8 2.1Z"></path></svg>
+                </button>
+                <img [src]="product.image" [alt]="product.name" loading="lazy" />
+                <button class="quick-add" type="button" (click)="addToCart(product.id)">{{ addedProductId() === product.id ? 'Ajouté !' : 'Ajouter au panier' }}</button>
+              </div>
+              <div class="product-info">
+                <div class="product-meta"><span>{{ product.category }}</span><span class="rating">★ {{ product.rating }} <small>({{ product.reviews }})</small></span></div>
+                <h3>{{ product.name }}</h3>
+                <div class="price"><strong>{{ product.price | currency:'EUR':'symbol':'1.0-0' }}</strong>@if (product.oldPrice) { <del>{{ product.oldPrice | currency:'EUR':'symbol':'1.0-0' }}</del> }</div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state"><span>⌕</span><h3>Aucun résultat</h3><p>Essayez une autre recherche ou catégorie.</p></div>
+      }
+    </section>
+
+    <section class="journal-banner" id="journal">
+      <div><p class="eyebrow">Le journal Atelier</p><h2>Prendre le temps<br /><em>de bien choisir.</em></h2><p>Rencontres, savoir-faire et inspirations pour un quotidien plus singulier.</p><a href="#journal">Lire nos histoires <span>↗</span></a></div>
+      <div class="journal-image"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-mark">A</span><span class="brand-name">atelier<span>.</span></span><p>Des objets avec une âme.<br />Pour des intérieurs qui vous ressemblent.</p></div>
+    <div><strong>Découvrir</strong><a href="#catalogue">Nouveautés</a><a href="#catalogue">Collections</a><a href="#journal">Le journal</a></div>
+    <div><strong>Besoin d'aide ?</strong><a href="#footer">Nous contacter</a><a href="#footer">Livraison & retours</a><a href="#footer">FAQ</a></div>
+    <div class="newsletter"><strong>La note Atelier</strong><p>Une dose d'inspiration dans votre boîte mail.</p><div><input type="email" placeholder="Votre adresse email" aria-label="Votre adresse email" /><button type="button" aria-label="S'inscrire à la newsletter">→</button></div></div>
+  </footer>
+</div>
